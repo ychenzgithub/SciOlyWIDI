@@ -355,6 +355,76 @@ label.field-label {
 .badge-slate { background: #e2e8f0; color: #334155; }
 
 /* Toolbar */
+.guide-banner {
+  background: var(--surface);
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 0.9rem;
+  overflow: hidden;
+}
+
+.guide-banner-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #f8fbff;
+  font-size: 0.86rem;
+  user-select: none;
+}
+
+.guide-banner-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-toggle-hint {
+  font-size: 0.74rem;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.guide-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0.75rem 1.05rem 0.9rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.81rem;
+}
+
+@media (max-width: 900px) {
+  .guide-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-col-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-muted);
+}
+
+.guide-list li {
+  margin-bottom: 0.28rem;
+}
+
+.guide-list strong {
+  color: var(--text);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
