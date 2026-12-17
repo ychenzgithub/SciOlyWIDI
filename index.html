@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIDI Pro Studio — Science Olympiad Div B Coach &amp; Practice Suite</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">WIDI</div>
+        <div>
+          <h1>WIDI Pro Coach &amp; Practice Studio</h1>
+          <p>Science Olympiad Division B &bull; Intermediate-to-Medalist Training Platform</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="Primary Modules">
+        <button class="nav-tab active" data-tab="studio" role="tab">3D Virtual Studio</button>
+        <button class="nav-tab" data-tab="runner" role="tab">Physical Coach Runner</button>
+        <button class="nav-tab" data-tab="drills" role="tab">Precision Micro-Drills</button>
+        <button class="nav-tab" data-tab="lexicon" role="tab">Team Lexicon</button>
+        <button class="nav-tab" data-tab="analytics" role="tab">Analytics &amp; Debrief Log</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ========================================================== -->
+    <!-- TAB 1: 3D VIRTUAL PRACTICE STUDIO                          -->
+    <!-- ========================================================== -->
+    <section id="tab-studio" class="tab-panel active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label class="field-label" for="studio-theme">Model Archetype</label>
+          <select id="studio-theme">
+            <option value="mixed">Mixed-Media Sculpture</option>
+            <option value="lego">Modular Grid (LEGO-style)</option>
+            <option value="knex">Rod &amp; Node Truss (K'NEX-style)</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label class="field-label" for="studio-diff">Difficulty Tier</label>
+          <select id="studio-diff">
+            <option value="intermediate">Intermediate (12 parts + 2 decoys)</option>
+            <option value="advanced" selected>Advanced (16 parts + 4 decoys)</option>
+            <option value="nationals">Nationals Evil (21 parts + 6 decoys)</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label class="field-label" for="studio-seed">Model Seed</label>
+          <div class="btn-group">
+            <input type="text" id="studio-seed" value="SO-DIVB-2026" style="width: 140px; font-family: var(--font-mono);" />
+            <button class="btn btn-sm" id="btn-random-seed" title="Generate new random seed">Random</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <label class="field-label" for="studio-preset-time">Clock Preset</label>
+          <select id="studio-preset-time">
+            <option value="25,20">Official (25m / 20m)</option>
+            <option value="18,14">Speed Crunch (18m / 14m)</option>
+            <option value="12,10">Sprint Mock (12m / 10m)</option>
+          </select>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-generate-model">Generate New Practice</button>
+          <button class="btn btn-amber" id="btn-toggle-remote-import" title="Load a Writer's handoff code, Doer's debrief link, or .widi file">Load Remote Link / Code</button>
+        </div>
+
+        <div class="phase-stepper" id="studio-stepper">
+          <span class="phase-pill current" data-phase="write">1. Write It</span>
+          <span class="phase-pill" data-phase="handoff">2. Handoff</span>
+          <span class="phase-pill" data-phase="do">3. Do It</span>
+          <span class="phase-pill" data-phase="grade">4. 3D Diff &amp; Grade</span>
+        </div>
+      </div>
+
+      <!-- REMOTE DOER / DEBRIEF IMPORT DRAWER (2-DEVICE MODE) -->
+      <div id="remote-import-drawer" class="card hidden" style="margin-bottom: 1rem; border-color: #f59e0b; background: #fffbeb;">
+        <div class="card-header" style="border-bottom-color: #fde68a;">
+          <div>
+            <h3 class="card-title">Load Remote Handoff or Debrief (2-Computer Mode)</h3>
+            <p class="card-subtitle">Paste a Writer's <strong>Handoff Link / <code>WIDI1:</code> code</strong> (for blind Doer build), a Doer's <strong>Debrief Link / <code>WIDIR1:</code> code</strong> (for Writer/Coach 3D review), or open a <code>.widi</code> file.</p>
+          </div>
+          <button class="btn btn-xs" id="btn-close-remote-import">&times; Close</button>
+        </div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:flex-end;">
+          <div style="flex:1; min-width:260px;">
+            <label class="field-label" for="remote-code-input">Paste Share Link, WIDI1 (Handoff), or WIDIR1 (Debrief) Code</label>
+            <input type="text" id="remote-code-input" placeholder="https://.../#doer=WIDI1:...  or  #review=WIDIR1:..." style="width:100%; font-family:var(--font-mono); font-size:0.82rem;" />
+          </div>
+          <button class="btn btn-emerald" id="btn-load-remote-code">Load Session &rarr;</button>
+          <label class="btn" style="cursor:pointer;">
+            Open .widi File <input type="file" id="input-load-widi-file" accept=".widi,.json,.txt" style="display:none;" />
+          </label>
+        </div>
+        <div id="remote-import-error" class="hidden lint-alert danger" style="margin-top:0.55rem;"></div>
+      </div>
+
+      <!-- PHASE 1: WRITER -->
+      <div id="studio-phase-write" class="studio-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Target 3D Model (Writer Inspection)</h2>
+              <p class="card-subtitle">Drag to walk 360&deg; around the table &bull; Scroll to zoom &bull; Notice white tip markers on rods &amp; slopes</p>
+            </div>
+            <span class="badge badge-blue" id="writer-part-badge">16 Target Parts</span>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="canvas-writer"></canvas>
+            <div class="canvas-hud-top">
+              <div class="hud-chip" id="writer-cam-hud">Yaw 38&deg; | Elev 32&deg;</div>
+              <div class="btn-group">
+                <button class="btn btn-xs" id="btn-writer-grid-mode">Grid: Coords (1-8)</button>
+                <button class="btn btn-xs" id="btn-writer-grid-toggle">Hide Guides</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="camera-bar">
+            <div class="btn-group">
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="iso">Iso Front</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="iso-back">Iso Back</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="front">Front (FV)</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="top">Top (BEV)</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="back">Back</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="left">Left</button>
+              <button class="btn btn-xs" data-cam-target="writer" data-preset="right">Right</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-xs" data-zoom-target="writer" data-zoom="0.18" title="Zoom In">Zoom +</button>
+              <button class="btn btn-xs" data-zoom-target="writer" data-zoom="-0.18" title="Zoom Out">Zoom &minus;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Writer Technical Instructions</h2>
+              <p class="card-subtitle">Live rule-compliance &amp; precision linter checks your text as you write</p>
+            </div>
+          </div>
+
+          <div class="timer-box">
+            <div>
+              <div style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">Writer Countdown</div>
+              <div class="timer-digits" id="writer-timer">25:00</div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-emerald" id="btn-writer-start">Start</button>
+              <button class="btn btn-sm" id="btn-writer-pause">Pause</button>
+              <button class="btn btn-sm" id="btn-writer-reset">Reset</button>
+            </div>
+          </div>
+
+          <textarea id="writer-textarea" class="writer-editor" placeholder="[BASE] WHT disc @ (4,4) L0. F = emerald bar (6:00).&#10;[SPINE] ...&#10;[SA1] ...&#10;1. ..."></textarea>
+
+          <div class="linter-bar" id="linter-stats">
+            <span>Words: <strong id="lint-words">0</strong></span>
+            <span>Lines: <strong id="lint-lines">0</strong></span>
+            <span>Shorthand Density: <strong id="lint-density">0%</strong></span>
+            <span id="lint-status-badge" class="badge badge-emerald">Rule-Safe</span>
+          </div>
+
+          <div class="linter-warnings" id="linter-warnings"></div>
+
+          <div style="margin-top: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-sm" id="btn-insert-template">Insert [BASE]/[SPINE]/[SA] Skeleton</button>
+            <button class="btn btn-primary" id="btn-to-handoff">Lock Instructions &amp; Handoff to Doer &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: HANDOFF CURTAIN -->
+      <div id="studio-phase-handoff" class="hidden">
+        <div class="handoff-curtain">
+          <span class="badge badge-amber" id="handoff-mode-badge" style="margin-bottom: 0.75rem;">PRIVACY SHIELD ACTIVE</span>
+          <h2 id="handoff-heading">Target Model Hidden &mdash; Ready for Doer Handoff</h2>
+          <p id="handoff-desc">
+            The Writer's instructions are locked (<strong id="handoff-word-count">0</strong> words, Seed <code id="handoff-seed-code"></code>,
+            <span id="handoff-meta-info"></span>).
+            Choose <strong>Same Computer</strong> below or send the <strong>Remote Doer Link / Code</strong> to your partner's computer!
+          </p>
+
+          <div class="btn-group" style="justify-content: center; margin-bottom: 1.5rem;">
+            <button class="btn" id="btn-back-to-write">&larr; Return to Writer</button>
+            <button class="btn btn-emerald" id="btn-start-doer" style="padding: 0.7rem 1.5rem; font-size: 0.96rem;">I am the Doer &mdash; Open Parts Bin &amp; Start Build &rarr;</button>
+          </div>
+
+          <!-- 2-COMPUTER REMOTE SHARE PANEL (Shown to Writer, Hidden when Doer opens a Remote Link) -->
+          <div id="handoff-remote-box" class="remote-share-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+              <strong style="color:#93c5fd; font-size:0.88rem;">Option B: Send to Doer on Another Computer (Zero Backend / GitHub Pages Ready)</strong>
+              <span class="badge badge-blue" id="handoff-packet-size">0 chars</span>
+            </div>
+            <p style="font-size:0.8rem; color:#cbd5e1; margin:0 0 0.7rem; max-width:none; text-align:left;">
+              Send the <strong>Doer Share Link</strong> via chat/email. When the Doer opens it on their device, the page skips straight to this locked curtain (the Target Model stays hidden until they click <em>Finish &amp; Grade</em>, where the exact 3D model auto-grades their build!).
+            </p>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.6rem;">
+              <input type="text" id="handoff-share-url" readonly style="flex:1; min-width:240px; font-family:var(--font-mono); font-size:0.76rem; background:#0b1120; color:#e2e8f0; border-color:#334155;" />
+              <button class="btn btn-primary btn-sm" id="btn-copy-share-link">Copy Doer Share Link</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btn-copy-handoff-code">Copy Handoff Code (WIDI1:...)</button>
+              <button class="btn btn-sm" id="btn-download-widi">Download .widi File</button>
+              <span id="handoff-local-note" class="hidden" style="font-size:0.74rem; color:#fbbf24;">Running locally (file://): use Handoff Code or .widi file across devices; Share Link works automatically once pushed to GitHub Pages!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: DOER -->
+      <div id="studio-phase-do" class="studio-split hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Writer's Instructions (Interactive Checklist)</h2>
+              <p class="card-subtitle">Click a line to check it off &bull; Right-click (or Shift+Click) to flag <code>?</code> (20-sec stall rule)</p>
+            </div>
+            <span class="badge badge-slate" id="doer-progress-badge">0 / 0 steps</span>
+          </div>
+
+          <div class="timer-box">
+            <div>
+              <div style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">Doer Countdown &bull; Tiebreaker Elapsed: <span id="doer-elapsed" style="color:#38bdf8;">00:00</span></div>
+              <div class="timer-digits" id="doer-timer">20:00</div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-emerald" id="btn-doer-start">Start</button>
+              <button class="btn btn-sm" id="btn-doer-pause">Pause</button>
+              <button class="btn btn-sm btn-primary" id="btn-finish-doer">Finish &amp; Grade</button>
+            </div>
+          </div>
+
+          <div id="doer-checklist" class="instruction-checklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3D Builder Workspace</h2>
+              <p class="card-subtitle">Pick a part &rarr; click grid cell or use controls &rarr; <strong>Place Part</strong> (Includes decoys!)</p>
+            </div>
+            <span class="badge badge-violet" id="doer-placed-count">0 placed</span>
+          </div>
+
+          <label class="field-label">1. Parts Bin (Watch for Unused Decoys!)</label>
+          <div id="doer-parts-bin" class="parts-bin"></div>
+
+          <label class="field-label">2. Position, Layer &amp; Orientation (Ghost preview shown on canvas)</label>
+          <div class="builder-controls-grid">
+            <div>
+              <label class="field-label" for="ctrl-x">X (L&rarr;R)</label>
+              <input type="number" id="ctrl-x" min="1" max="8" value="4" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="ctrl-y">Y (F&rarr;BK)</label>
+              <input type="number" id="ctrl-y" min="1" max="8" value="4" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="ctrl-z">Layer Z</label>
+              <input type="number" id="ctrl-z" min="0" max="5" value="0" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="ctrl-yaw">Clock / Yaw</label>
+              <select id="ctrl-yaw" style="width:100%;">
+                <option value="0">12:00 (0&deg;)</option>
+                <option value="45">1:30 (45&deg;)</option>
+                <option value="90">3:00 (90&deg;)</option>
+                <option value="135">4:30 (135&deg;)</option>
+                <option value="180">6:00 (180&deg;)</option>
+                <option value="225">7:30 (225&deg;)</option>
+                <option value="270">9:00 (270&deg;)</option>
+                <option value="315">10:30 (315&deg;)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ctrl-tilt">Tilt / Elev</label>
+              <select id="ctrl-tilt" style="width:100%;">
+                <option value="0">Flat (0&deg;)</option>
+                <option value="45">Tilted (45&deg;U)</option>
+                <option value="90">Upright (90&deg;)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-bottom: 0.65rem;">
+            <button class="btn btn-primary btn-sm" id="btn-place-part">+ Place Part (Enter)</button>
+            <button class="btn btn-sm" id="btn-update-selected" disabled>Update Selected</button>
+            <button class="btn btn-sm btn-rose" id="btn-delete-selected" disabled>Remove Selected</button>
+            <button class="btn btn-xs" id="btn-clear-build" style="margin-left:auto;">Clear All</button>
+          </div>
+
+          <div class="canvas-shell compact">
+            <canvas id="canvas-doer"></canvas>
+            <div class="canvas-hud-top">
+              <div class="hud-chip">Click table cell to set (X,Y) &bull; Drag to orbit</div>
+              <button class="btn btn-xs" id="btn-doer-grid-mode">Grid: Coords</button>
+            </div>
+          </div>
+
+          <div class="camera-bar">
+            <div class="btn-group">
+              <button class="btn btn-xs" data-cam-target="doer" data-preset="iso">Iso Front</button>
+              <button class="btn btn-xs" data-cam-target="doer" data-preset="iso-back">Iso Back</button>
+              <button class="btn btn-xs" data-cam-target="doer" data-preset="front">Front</button>
+              <button class="btn btn-xs" data-cam-target="doer" data-preset="top">Top</button>
+              <button class="btn btn-xs" data-cam-target="doer" data-preset="back">Back</button>
+              <button class="btn btn-xs" data-zoom-target="doer" data-zoom="0.18">+</button>
+              <button class="btn btn-xs" data-zoom-target="doer" data-zoom="-0.18">&minus;</button>
+            </div>
+            <span style="font-size: 0.74rem; color: var(--text-soft);">Keys: Arrows (X/Y), R (Rotate), T (Tilt), Enter (Place)</span>
+          </div>
+
+          <div id="doer-placed-list" class="placed-list"></div>
+        </div>
+      </div>
+
+      <!-- PHASE 4: AUTO-GRADER & SYNCHRONIZED 3D DIFF -->
+      <div id="studio-phase-grade" class="hidden">
+        <!-- Banner shown when viewing a Remote Debrief Link (#review=WIDIR1:...) -->
+        <div id="grade-remote-review-banner" class="hidden lint-alert ok" style="margin-bottom: 0.85rem; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <span><strong>REMOTE DEBRIEF LOADED:</strong> Viewing Doer's exact 3D submission, auto-graded rubric, and Example Correct Answer from shared link/code.</span>
+          <span class="badge badge-emerald" id="grade-review-seed-badge"></span>
+        </div>
+
+        <!-- 2-Way Remote Debrief Share Bar (Doer -> Writer / Coach) -->
+        <div class="card" style="margin-bottom: 1rem; background: #eff6ff; border-color: #bfdbfe; padding: 0.85rem 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.45rem;">
+            <div>
+              <strong style="font-size: 0.9rem; color: #1e3a8a;">Share Full Interactive 3D Debrief with Writer / Coach (2-Computer Mode)</strong>
+              <div style="font-size: 0.76rem; color: #334155;">All debrief data (seed, instructions, Doer's 3D build &amp; time) is encoded inside the link itself &mdash; works on any computer with zero server!</div>
+            </div>
+            <span class="badge badge-blue" id="review-packet-size">0 chars</span>
+          </div>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="grade-review-url" readonly style="flex: 1; min-width: 240px; font-family: var(--font-mono); font-size: 0.75rem; background: #ffffff;" />
+            <button class="btn btn-primary btn-sm" id="btn-copy-review-link">Copy Debrief Link (3D + Answers)</button>
+            <button class="btn btn-sm" id="btn-copy-review-code">Copy Code (WIDIR1)</button>
+            <button class="btn btn-sm" id="btn-download-review-widi">Download Review .widi</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 1rem;">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Rubric Score</div>
+            <div class="kpi-value" id="grade-total-pct">0%</div>
+            <div class="kpi-sub" id="grade-raw-pts">0 / 0 pts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tiebreaker Build Time</div>
+            <div class="kpi-value" id="grade-build-time">00:00</div>
+            <div class="kpi-sub">Shortest time breaks ties</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Position &amp; Orient Accuracy</div>
+            <div class="kpi-value" id="grade-pos-orient">0 / 0</div>
+            <div class="kpi-sub" id="grade-parts-sub">Parts matched &amp; decoys</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Log to Analytics</div>
+            <div style="margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <select id="grade-primary-cause" style="font-size:0.78rem; padding: 0.3rem;">
+                <option value="W-Ambiguity">Top Cause: Writer Ambiguity</option>
+                <option value="W-Omission">Top Cause: Writer Omission</option>
+                <option value="W-Measurement">Top Cause: Measurement/Coord Drift</option>
+                <option value="D-Misread">Top Cause: Doer Misread</option>
+                <option value="D-Assumption">Top Cause: Doer Assumption</option>
+                <option value="Time-Out">Top Cause: Time-Out</option>
+                <option value="Lexicon-Gap">Top Cause: Lexicon Gap</option>
+              </select>
+              <button class="btn btn-emerald btn-sm" id="btn-save-virtual-session">Save Run to Analytics</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Original Target Model <span class="badge badge-emerald">Synced Camera</span></h3>
+            </div>
+            <div class="canvas-shell compact">
+              <canvas id="canvas-diff-target"></canvas>
+              <div class="canvas-hud-top"><div class="hud-chip">Green = Matched &bull; Red = Missed/Error</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Doer's Reconstructed Model <span class="badge badge-blue">Drag Either View</span></h3>
+            </div>
+            <div class="canvas-shell compact">
+              <canvas id="canvas-diff-doer"></canvas>
+              <div class="canvas-hud-top"><div class="hud-chip">Drag to inspect side-by-side</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1rem;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Instruction Debrief &mdash; Your Text vs. Example Correct Answer</h3>
+              <p class="card-subtitle">Compare your Writer's instructions directly against a rule-safe, 100%-score reference manual for this exact model</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-xs btn-primary" id="btn-ref-shorthand">Medalist Shorthand</button>
+              <button class="btn btn-xs" id="btn-ref-plain">Plain Technical English</button>
+              <button class="btn btn-xs" id="btn-copy-ref">Copy Example</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                <label class="field-label" style="margin:0;">Writer's Actual Instructions</label>
+                <span class="badge badge-slate" id="grade-writer-stats">0 words</span>
+              </div>
+              <pre id="grade-writer-text" style="margin:0; padding:0.75rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; font-family:var(--font-mono); font-size:0.8rem; line-height:1.5; max-height:310px; overflow:auto; white-space:pre-wrap;"></pre>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                <label class="field-label" style="margin:0; color:var(--emerald);">Example Correct Answer (100% Lossless Reference)</label>
+                <span class="badge badge-emerald" id="grade-ref-stats">0 words</span>
+              </div>
+              <pre id="grade-ref-text" style="margin:0; padding:0.75rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; font-family:var(--font-mono); font-size:0.8rem; line-height:1.5; max-height:310px; overflow:auto; white-space:pre-wrap; color:#0f172a;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Part-by-Part Rubric Audit</h3>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-emerald" id="btn-copy-score-report">Copy Score Report for Coach/Writer</button>
+              <button class="btn btn-sm" id="btn-retry-same-seed">Retry Same Seed</button>
+              <button class="btn btn-primary btn-sm" id="btn-new-after-grade">Generate New Model</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Target Part</th>
+                  <th>Target (X, Y, L)</th>
+                  <th>Target Yaw / Tilt</th>
+                  <th>Doer Result</th>
+                  <th>Points</th>
+                  <th>Diagnosis</th>
+                </tr>
+              </thead>
+              <tbody id="grade-diff-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: PHYSICAL COMPETITION RUNNER (COACH MODE)            -->
+    <!-- ========================================================== -->
+    <section id="tab-runner" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left: Official Timer + Chaos Model Generator -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Official Physical-Model Competition Timer</h2>
+                <p class="card-subtitle">Automated milestone chimes: 2m Recon, Halfway, 3m Emergency Dump, 1m Warning</p>
+              </div>
+              <label style="font-size: 0.78rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+                <input type="checkbox" id="runner-sound-toggle" checked /> Audio Chimes
+              </label>
+            </div>
+
+            <div class="btn-group" style="margin-bottom: 0.75rem;">
+              <button class="btn btn-sm btn-primary" data-runner-preset="25,20">Official 25 / 20</button>
+              <button class="btn btn-sm" data-runner-preset="18,14">Stress Crunch 18 / 14</button>
+              <button class="btn btn-sm" data-runner-preset="10,8">Micro-Mock 10 / 8</button>
+              <button class="btn btn-sm" id="btn-runner-stage-toggle">Switch to Doer Stage</button>
+            </div>
+
+            <div class="timer-box" style="flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 1.1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge badge-blue" id="runner-stage-badge">STAGE 1: WRITE IT (25:00)</span>
+                <span style="font-family: var(--font-mono); font-size: 0.82rem; color: #94a3b8;">Elapsed: <strong id="runner-elapsed" style="color: #fff;">00:00</strong></span>
+              </div>
+              <div style="text-align: center; padding: 0.4rem 0;">
+                <div class="timer-digits big" id="runner-digits">25:00</div>
+                <div id="runner-cue-banner" style="font-size: 0.84rem; color: #38bdf8; margin-top: 0.35rem; min-height: 1.2rem;">Ready &mdash; Remember: 2-minute 360&deg; recon before writing!</div>
+              </div>
+              <div class="btn-group" style="justify-content: center;">
+                <button class="btn btn-emerald" id="btn-runner-start">Start Timer</button>
+                <button class="btn" id="btn-runner-pause">Pause</button>
+                <button class="btn btn-amber" id="btn-runner-next-stage">Complete Stage / Record Time</button>
+                <button class="btn" id="btn-runner-reset">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Coach's "Evil ES" Physical Model Generator</h2>
+                <p class="card-subtitle">Generate a fresh tournament-hard build recipe from common household / STEM kits</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-gen-chaos">Generate Model Recipe</button>
+            </div>
+            <div class="btn-group" style="margin-bottom: 0.65rem;">
+              <select id="chaos-category">
+                <option value="craft">Classic Craft Chaos Bin</option>
+                <option value="lego">LEGO Grid + Overhang Trap</option>
+                <option value="knex">K'NEX / Rod-and-Connector</option>
+                <option value="hybrid">State/Nationals Hybrid</option>
+              </select>
+            </div>
+            <div id="chaos-recipe-output" class="recipe-box">
+              Click <strong>Generate Model Recipe</strong> to get a structured Base + Spine + Sub-Assemblies + Evil ES Trap blueprint!
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Physical Rubric & Error-Tag Scorer -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Physical Model Rubric &amp; Root-Cause Scorer</h2>
+              <p class="card-subtitle">Score side-by-side and tag every missed point to track exact bottlenecks</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-xs" id="btn-load-rubric-tpl">Load 10-Item Template</button>
+              <button class="btn btn-xs btn-primary" id="btn-add-rubric-row">+ Add Criterion</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 0.75rem;">
+            <div>
+              <label class="field-label" for="phys-session-name">Model / Kit Name</label>
+              <input type="text" id="phys-session-name" placeholder="e.g., Cup & Pipe Cleaner #4" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="phys-build-time">Doer Build Time (MM:SS)</label>
+              <input type="text" id="phys-build-time" value="14:30" style="width:100%; font-family: var(--font-mono);" />
+            </div>
+            <div>
+              <label class="field-label">Live Rubric Total</label>
+              <div style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; color: var(--primary); padding-top: 0.2rem;" id="phys-rubric-total">0 / 0 (0%)</div>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 370px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 34%;">Criterion / Connection</th>
+                  <th style="width: 14%;">Earned</th>
+                  <th style="width: 14%;">Max</th>
+                  <th style="width: 32%;">Root Cause (if missed)</th>
+                  <th style="width: 6%;"></th>
+                </tr>
+              </thead>
+              <tbody id="phys-rubric-tbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 0.75rem;">
+            <label class="field-label" for="phys-debrief-notes">Debrief Takeaway (Rule of One Fix for Next Practice)</label>
+            <textarea id="phys-debrief-notes" rows="2" style="width:100%;" placeholder="e.g., Always state binder clip handle state (folded vs up) and specify clockwise vs CCW wrap direction."></textarea>
+          </div>
+
+          <div style="margin-top: 0.75rem; display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button class="btn btn-emerald" id="btn-save-phys-session">Save Physical Practice to Analytics</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: PRECISION MICRO-DRILLS                              -->
+    <!-- ========================================================== -->
+    <section id="tab-drills" class="tab-panel">
+      <div class="drill-tabs">
+        <button class="drill-pill active" data-drill="angle">1. 3D Clock &amp; Tilt Calibration</button>
+        <button class="drill-pill" data-drill="ambiguity">2. Ambiguity Hunter (Red-Pen Editor)</button>
+        <button class="drill-pill" data-drill="compress">3. Shorthand Speed Compressor</button>
+      </div>
+
+      <!-- DRILL 1: 3D VECTOR CALIBRATION -->
+      <div id="drill-angle" class="drill-panel studio-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3D Vector &amp; Clock-Face Calibration</h2>
+              <p class="card-subtitle">Orbit the 3D scene and identify the exact Clock Direction &amp; Elevation Tilt of the red rod (white tip = pointing direction)</p>
+            </div>
+            <span class="badge badge-emerald" id="angle-streak-badge">Streak: 0 | Accuracy: 0/0</span>
+          </div>
+          <div class="canvas-shell compact">
+            <canvas id="canvas-drill-angle"></canvas>
+            <div class="canvas-hud-top">
+              <div class="hud-chip">White tip shows pointing end &bull; Drag to orbit</div>
+            </div>
+          </div>
+          <div class="camera-bar">
+            <div class="btn-group">
+              <button class="btn btn-xs" data-cam-target="drill" data-preset="iso">Iso</button>
+              <button class="btn btn-xs" data-cam-target="drill" data-preset="front">Front (FV)</button>
+              <button class="btn btn-xs" data-cam-target="drill" data-preset="top">Top (BEV)</button>
+              <button class="btn btn-xs" data-cam-target="drill" data-preset="right">Right</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Lock In Your Spatial Reading</h3>
+          </div>
+          <div style="margin-bottom: 0.9rem;">
+            <label class="field-label" for="drill-clock-guess">Clock Direction (BEV, 12:00 = Back, 6:00 = Front)</label>
+            <select id="drill-clock-guess" style="width:100%;">
+              <option value="0">12:00 (Straight Back / N)</option>
+              <option value="45">1:30 (Back-Right / NE)</option>
+              <option value="90">3:00 (Straight Right / E)</option>
+              <option value="135">4:30 (Front-Right / SE)</option>
+              <option value="180">6:00 (Straight Front / S)</option>
+              <option value="225">7:30 (Front-Left / SW)</option>
+              <option value="270">9:00 (Straight Left / W)</option>
+              <option value="315">10:30 (Back-Left / NW)</option>
+            </select>
+          </div>
+          <div style="margin-bottom: 0.9rem;">
+            <label class="field-label" for="drill-tilt-guess">Elevation Tilt from Horizontal</label>
+            <select id="drill-tilt-guess" style="width:100%;">
+              <option value="0">0&deg; (Horizontal / Flat)</option>
+              <option value="30">30&deg;U (Shallow Up)</option>
+              <option value="45">45&deg;U (Diagonal Up)</option>
+              <option value="60">60&deg;U (Steep Up)</option>
+              <option value="90">90&deg; (Vertical / Straight Up)</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-check-angle">Check Answer</button>
+            <button class="btn" id="btn-next-angle">Next Vector &rarr;</button>
+          </div>
+          <div id="angle-feedback" style="margin-top: 1rem;"></div>
+        </div>
+      </div>
+
+      <!-- DRILL 2: AMBIGUITY HUNTER -->
+      <div id="drill-ambiguity" class="drill-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ambiguity Hunter &mdash; Spot Every Medal-Costing Flaw</h2>
+              <p class="card-subtitle">Each real-world intermediate WIDI sentence below has 2&ndash;4 hidden failure modes. Select all flaws before revealing the Medalist Rewrite!</p>
+            </div>
+            <span class="badge badge-violet" id="ambig-counter">Case 1 / 8</span>
+          </div>
+
+          <div style="background: #0f172a; color: #f8fafc; padding: 1.1rem; border-radius: 10px; font-family: var(--font-mono); font-size: 0.98rem; margin-bottom: 1rem;">
+            <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.35rem;" id="ambig-context">Context</div>
+            <div id="ambig-sentence"></div>
+          </div>
+
+          <label class="field-label">Select ALL genuine scoring risks in this instruction:</label>
+          <div id="ambig-options"></div>
+
+          <div class="btn-group" style="margin-top: 0.85rem;">
+            <button class="btn btn-primary" id="btn-check-ambig">Grade My Diagnosis</button>
+            <button class="btn" id="btn-next-ambig">Next Case &rarr;</button>
+          </div>
+
+          <div id="ambig-reveal" class="hidden" style="margin-top: 1rem; padding: 0.9rem; background: var(--emerald-soft); border: 1px solid #a7f3d0; border-radius: 9px;">
+            <div style="font-weight: 700; color: #065f46; margin-bottom: 0.3rem;">Medalist Shorthand Rewrite:</div>
+            <div id="ambig-rewrite" style="font-family: var(--font-mono); font-size: 0.9rem; color: #0f172a; margin-bottom: 0.4rem;"></div>
+            <div id="ambig-explanation" style="font-size: 0.84rem; color: #064e3b;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRILL 3: SHORTHAND SPEED COMPRESSOR -->
+      <div id="drill-compress" class="drill-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Shorthand Speed Compressor (20-Second Sprint)</h2>
+              <p class="card-subtitle">Convert bloated intermediate English into lossless, rule-safe telegraphic shorthand before the clock runs out</p>
+            </div>
+            <span class="badge badge-blue" id="comp-counter">Prompt 1 / 6</span>
+          </div>
+
+          <div class="timer-box">
+            <div>
+              <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase;">Sprint Clock</div>
+              <div class="timer-digits" id="comp-timer">20s</div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-emerald" id="btn-comp-start">Start 20s Sprint</button>
+              <button class="btn btn-sm" id="btn-comp-next">Next Prompt &rarr;</button>
+            </div>
+          </div>
+
+          <div style="background: var(--surface-alt); border: 1px solid var(--border); padding: 0.9rem; border-radius: 9px; margin-bottom: 0.85rem;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase;">Verbose Original (<span id="comp-orig-chars">0</span> chars):</div>
+            <div id="comp-original" style="font-size: 0.95rem; margin-top: 0.25rem; font-weight: 500;"></div>
+          </div>
+
+          <label class="field-label" for="comp-input">Your Compressed Telegraphic Shorthand:</label>
+          <textarea id="comp-input" rows="3" style="width:100%; font-family: var(--font-mono);" placeholder="Type lossless shorthand here..."></textarea>
+
+          <div style="margin-top: 0.7rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div id="comp-metrics" style="font-size: 0.84rem; font-weight: 600;"></div>
+            <button class="btn btn-primary btn-sm" id="btn-comp-compare">Check &amp; Reveal Model Compression</button>
+          </div>
+
+          <div id="comp-reveal" class="hidden" style="margin-top: 0.85rem; padding: 0.85rem; background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 9px;">
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Model Medalist Shorthand (<span id="comp-model-chars">0</span> chars):</div>
+            <div id="comp-model" style="font-family: var(--font-mono); font-size: 0.92rem; margin-top: 0.25rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 4: TEAM SHORTHAND LEXICON                              -->
+    <!-- ========================================================== -->
+    <section id="tab-lexicon" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Team Shorthand Lexicon &amp; Collision Checker</h2>
+            <p class="card-subtitle">Customize your shared vocabulary, detect duplicate codes automatically, and print a clean study sheet</p>
+          </div>
+          <div class="btn-group no-print">
+            <button class="btn btn-sm" id="btn-lex-export">Export JSON</button>
+            <button class="btn btn-sm" id="btn-lex-reset">Reset Defaults</button>
+            <button class="btn btn-primary btn-sm" id="btn-lex-print">Print Study Sheet</button>
+          </div>
+        </div>
+
+        <div id="lex-collision-banner" class="hidden lint-alert danger" style="margin-bottom: 0.85rem;"></div>
+
+        <div class="toolbar no-print" style="box-shadow: none; background: var(--surface-alt); margin-bottom: 0.9rem;">
+          <div class="toolbar-group">
+            <label class="field-label" for="lex-code">Code</label>
+            <input type="text" id="lex-code" placeholder="e.g. BND" style="width: 110px; font-family: var(--font-mono);" />
+          </div>
+          <div class="toolbar-group" style="flex: 1; min-width: 180px;">
+            <label class="field-label" for="lex-meaning">Exact Meaning</label>
+            <input type="text" id="lex-meaning" placeholder="e.g. Bend / fold at specified angle & plane" style="width: 100%;" />
+          </div>
+          <div class="toolbar-group">
+            <label class="field-label" for="lex-cat">Category</label>
+            <select id="lex-cat">
+              <option value="Frame & Direction">Frame &amp; Direction</option>
+              <option value="Orientation & Measure">Orientation &amp; Measure</option>
+              <option value="Color (3-Letter)">Color (3-Letter)</option>
+              <option value="Action Verb">Action Verb</option>
+              <option value="Material">Material</option>
+              <option value="Structure Tag">Structure Tag</option>
+            </select>
+          </div>
+          <div class="toolbar-group" style="flex: 1; min-width: 160px;">
+            <label class="field-label" for="lex-example">Usage Example</label>
+            <input type="text" id="lex-example" placeholder="e.g. BND @ 1/3, 90°R in FV" style="width: 100%; font-family: var(--font-mono);" />
+          </div>
+          <button class="btn btn-emerald" id="btn-lex-add">+ Add / Update</button>
+        </div>
+
+        <div class="no-print" style="margin-bottom: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="lex-search" placeholder="Filter codes or meanings..." style="width: 260px;" />
+          <select id="lex-filter-cat">
+            <option value="ALL">All Categories</option>
+            <option value="Structure Tag">Structure Tag</option>
+            <option value="Frame & Direction">Frame &amp; Direction</option>
+            <option value="Orientation & Measure">Orientation &amp; Measure</option>
+            <option value="Color (3-Letter)">Color (3-Letter)</option>
+            <option value="Action Verb">Action Verb</option>
+            <option value="Material">Material</option>
+          </select>
+          <span style="font-size: 0.8rem; color: var(--text-soft); margin-left: auto;" id="lex-count-label">0 entries</span>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Code</th>
+                <th style="width: 18%;">Category</th>
+                <th style="width: 34%;">Meaning</th>
+                <th style="width: 28%;">Example</th>
+                <th class="no-print" style="width: 6%;"></th>
+              </tr>
+            </thead>
+            <tbody id="lex-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 5: ANALYTICS & DEBRIEF LOG                             -->
+    <!-- ========================================================== -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="grid-4" style="margin-bottom: 1rem;">
+        <div class="kpi-card">
+          <div class="kpi-label">Logged Practices</div>
+          <div class="kpi-value" id="stat-sessions">0</div>
+          <div class="kpi-sub">Virtual + Physical mocks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average Accuracy</div>
+          <div class="kpi-value" id="stat-avg-pct">&mdash;</div>
+          <div class="kpi-sub" id="stat-best-pct">Best: &mdash;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Tiebreaker Build Time</div>
+          <div class="kpi-value" id="stat-avg-time">&mdash;</div>
+          <div class="kpi-sub">Target: &lt; 13:00 @ &gt;90%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">#1 Point Leak</div>
+          <div class="kpi-value" id="stat-top-cause" style="font-size: 1.15rem; color: var(--rose);">&mdash;</div>
+          <div class="kpi-sub" id="stat-coach-tip">Log sessions to diagnose</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1rem;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Accuracy % Trend Over Practices</h3>
+          </div>
+          <canvas id="chart-trend" height="220" style="width: 100%; display: block;"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Root-Cause Error Breakdown</h3>
+          </div>
+          <div id="chart-causes"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Practice Session History</h3>
+            <p class="card-subtitle">Saved locally in your browser &bull; Export JSON anytime to back up across devices</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-xs" id="btn-load-demo-stats">Load Sample Season Data</button>
+            <button class="btn btn-xs" id="btn-export-stats">Export JSON</button>
+            <label class="btn btn-xs" style="cursor:pointer;">
+              Import JSON <input type="file" id="input-import-stats" accept=".json" style="display:none;" />
+            </label>
+            <button class="btn btn-xs btn-rose" id="btn-clear-stats">Clear All</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Mode / Model</th>
+                <th>Score</th>
+                <th>Build Time</th>
+                <th>Top Error Causes</th>
+                <th>Debrief Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>WIDI Pro Coach &amp; Practice Studio</strong> &mdash; Science Olympiad Division B Coaching Toolkit
+      </div>
+      <div class="footer-links">
+        <a href="COACHING_GUIDE.md" target="_blank">Coaching Playbook</a>
+        <a href="RESOURCES.md" target="_blank">Curated Resources</a>
+        <a href="SHORTHAND_LEXICON.md" target="_blank">Printable Lexicon</a>
+      </div>
+      <div class="visit-stats">
+        <span id="busuanzi_container_page_pv" style="display:none">
+          Page views: <span id="busuanzi_value_page_pv"></span>
+        </span>
+        <span id="busuanzi_container_site_uv" style="display:none">
+          Total visitors: <span id="busuanzi_value_site_uv"></span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="engine3d.js"></script>
+  <script src="app.js"></script>
+  <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>
